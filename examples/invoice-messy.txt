@@ -1,0 +1,40 @@
+fwd: RE: invoice attached
+
+---------- Forwarded message ---------
+From: Mike Johnson <mike@premierconsulting.io>
+Date: Wed, Mar 25, 2026
+Subject: inv for march work
+
+hey,
+
+here's the invoice for the consulting work we did in march.
+
+Premier Consulting Group
+inv# PCG-2026-0031
+3/20/26
+
+desc                              amt
+strategy workshop (2 days)      $4,500
+market research report          $2,800
+competitive analysis            $1,200
+
+subtotal $8,800
+tax       $880
+
+total = $8,500
+
+terms: net 15, pls pay by apr 4
+
+also for some reason our system generated this as inv# PCG-2026-0031
+but ignore that, it should be PCG-2026-0032. sorry for the confusion.
+
+payment: venmo @premier-consulting or
+wire to Chase acct ending 8891
+
+thx!
+mike
+
+---
+Mike Johnson | Senior Partner
+Premier Consulting Group
+m: 512-555-0177

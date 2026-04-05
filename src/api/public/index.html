@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvoiceOps — AI Invoice Processing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0e1a;
+      --bg-secondary: #111827;
+      --bg-card: #1a1f35;
+      --bg-card-hover: #1f2640;
+      --bg-input: #0d1220;
+      --border: #2a3150;
+      --border-active: #4f6df5;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #4f6df5;
+      --accent-glow: rgba(79, 109, 245, 0.15);
+      --green: #22c55e;
+      --green-bg: #052e16;
+      --green-border: #166534;
+      --yellow: #f59e0b;
+      --yellow-bg: #422006;
+      --yellow-border: #92400e;
+      --red: #ef4444;
+      --red-bg: #450a0a;
+      --red-border: #991b1b;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Header ─── */
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-secondary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #4f6df5, #7c3aed);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: white;
+    }
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .logo-text span { color: var(--accent); }
+    .header-badge {
+      font-size: 0.7rem;
+      background: var(--accent-glow);
+      color: var(--accent);
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      font-weight: 600;
+      border: 1px solid rgba(79, 109, 245, 0.3);
+    }
+
+    /* ─── Layout ─── */
+    .main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+
+    /* ─── Pipeline Stepper ─── */
+    .pipeline-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      transition: all 0.4s ease;
+    }
+    .step-indicator .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.4s ease;
+      flex-shrink: 0;
+    }
+    .step-indicator .step-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.4s ease;
+      white-space: nowrap;
+    }
+    .step-connector {
+      width: 40px;
+      height: 2px;
+      background: var(--border);
+      transition: background 0.4s ease;
+      flex-shrink: 0;
+    }
+    .step-indicator.active .step-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      box-shadow: 0 0 12px rgba(79, 109, 245, 0.5);
+    }
+    .step-indicator.active .step-label { color: var(--text-primary); }
+    .step-indicator.done .step-num {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    .step-indicator.done .step-label { color: var(--green); }
+    .step-indicator.error .step-num {
+      background: var(--red);
+      border-color: var(--red);
+      color: white;
+    }
+    .step-connector.done { background: var(--green); }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .step-indicator.active .step-num::after {
+      content: '';
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+    }
+    .step-indicator .step-num { position: relative; }
+
+    /* ─── Grid ─── */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Card ─── */
+    .card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+    .card-body { padding: 1.25rem; }
+
+    /* ─── Drop Zone ─── */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: var(--bg-input);
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .drop-zone-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 0.75rem;
+      background: var(--bg-card);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drop-zone-icon svg { width: 24px; height: 24px; color: var(--accent); }
+    .drop-zone h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .drop-zone p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .drop-zone input { display: none; }
+    .file-preview {
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      margin-top: 1rem;
+    }
+    .file-preview.visible { display: flex; }
+    .file-preview .file-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-preview .file-size {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .file-preview .file-remove {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.25rem;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .file-preview .file-remove:hover { color: var(--red); }
+
+    /* ─── Text tab ─── */
+    .input-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 1rem;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 0.5rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    textarea.text-input {
+      width: 100%;
+      height: 200px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    textarea.text-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* ─── Examples ─── */
+    .examples-row {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+    .example-btn {
+      font-size: 0.7rem;
+      padding: 0.35rem 0.65rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .example-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* ─── Process Button ─── */
+    .process-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: linear-gradient(135deg, #4f6df5, #7c3aed);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+      font-family: inherit;
+      transition: all 0.3s;
+      letter-spacing: 0.01em;
+    }
+    .process-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(79, 109, 245, 0.4);
+    }
+    .process-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* ─── Results Panel ─── */
+    .results-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+    }
+    .empty-state svg { width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.3; }
+    .empty-state h3 { font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-secondary); }
+    .empty-state p { font-size: 0.85rem; }
+
+    /* ─── Decision Banner ─── */
+    .decision-banner {
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      animation: slideDown 0.5s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .decision-banner.APPROVE {
+      background: linear-gradient(135deg, var(--green-bg), #0a3520);
+      border: 1px solid var(--green-border);
+    }
+    .decision-banner.FLAG_FOR_REVIEW {
+      background: linear-gradient(135deg, var(--yellow-bg), #4a2a06);
+      border: 1px solid var(--yellow-border);
+    }
+    .decision-banner.REJECT {
+      background: linear-gradient(135deg, var(--red-bg), #5a0a0a);
+      border: 1px solid var(--red-border);
+    }
+    .decision-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .APPROVE .decision-badge { background: var(--green); color: #052e16; }
+    .FLAG_FOR_REVIEW .decision-badge { background: var(--yellow); color: #422006; }
+    .REJECT .decision-badge { background: var(--red); color: white; }
+    .decision-info { flex: 1; }
+    .decision-info .decision-summary {
+      font-size: 0.88rem;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .decision-confidence {
+      font-size: 1.5rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .APPROVE .decision-confidence { color: var(--green); }
+    .FLAG_FOR_REVIEW .decision-confidence { color: var(--yellow); }
+    .REJECT .decision-confidence { color: var(--red); }
+
+    /* ─── Result Cards ─── */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 900px) { .result-grid { grid-template-columns: 1fr; } }
+
+    .result-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-card-header {
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .result-card-header:hover { background: var(--bg-card-hover); }
+    .result-card-step {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .result-card-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: white;
+    }
+    .result-card-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .result-card-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .result-card-body {
+      padding: 1rem;
+      display: none;
+    }
+    .result-card.open .result-card-body { display: block; }
+    .result-card-chevron {
+      transition: transform 0.3s;
+      color: var(--text-muted);
+    }
+    .result-card.open .result-card-chevron { transform: rotate(180deg); }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.35rem 1rem;
+      font-size: 0.8rem;
+    }
+    .field-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .field-value { color: var(--text-primary); font-weight: 500; }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      margin-right: 0.25rem;
+      margin-bottom: 0.25rem;
+    }
+    .tag-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .tag-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .tag-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+    .tag-blue { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(79,109,245,0.3); }
+
+    .issues-list { margin-top: 0.75rem; }
+    .issue-item {
+      display: flex;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      background: var(--bg-input);
+      border-radius: 6px;
+      margin-bottom: 0.4rem;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+    .issue-severity {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      white-space: nowrap;
+      height: fit-content;
+      margin-top: 0.1rem;
+    }
+
+    .reasoning-list {
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .reasoning-list li {
+      margin-bottom: 0.3rem;
+      margin-left: 1rem;
+    }
+
+    /* ─── Stats bar ─── */
+    .stats-bar {
+      display: flex;
+      gap: 1.5rem;
+      padding: 0.85rem 1.25rem;
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
+    .stat-value {
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── Loading ─── */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 26, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .loading-overlay.visible { display: flex; }
+    .loading-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 3rem;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1.25rem;
+    }
+    .loading-card h3 { font-size: 1rem; margin-bottom: 0.4rem; }
+    .loading-card p { font-size: 0.85rem; color: var(--text-muted); }
+    .loading-step {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">IO</div>
+      <div class="logo-text">Invoice<span>Ops</span></div>
+    </div>
+    <div class="header-badge">Powered by Claude Sonnet 4</div>
+  </header>
+
+  <!-- Pipeline Stepper -->
+  <div class="main">
+    <div class="pipeline-stepper" id="stepper">
+      <div class="step-indicator" data-step="1">
+        <div class="step-num">1</div>
+        <div class="step-label">Extract</div>
+      </div>
+      <div class="step-connector" data-after="1"></div>
+      <div class="step-indicator" data-step="2">
+        <div class="step-num">2</div>
+        <div class="step-label">Validate</div>
+      </div>
+      <div class="step-connector" data-after="2"></div>
+      <div class="step-indicator" data-step="3">
+        <div class="step-num">3</div>
+        <div class="step-label">Classify</div>
+      </div>
+      <div class="step-connector" data-after="3"></div>
+      <div class="step-indicator" data-step="4">
+        <div class="step-num">4</div>
+        <div class="step-label">Decide</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <!-- Left: Input -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Invoice Input</div>
+          </div>
+          <div class="card-body">
+            <div class="input-tabs">
+              <button class="tab-btn active" data-tab="upload">Upload File</button>
+              <button class="tab-btn" data-tab="paste">Paste Text</button>
+            </div>
+
+            <!-- Upload Tab -->
+            <div class="tab-content active" id="tab-upload">
+              <div class="drop-zone" id="dropZone">
+                <div class="drop-zone-icon">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                  </svg>
+                </div>
+                <h3>Drop invoice here</h3>
+                <p>PNG, JPG, PDF, or TXT — up to 10MB</p>
+                <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.text">
+              </div>
+              <div class="file-preview" id="filePreview">
+                <div class="file-name" id="fileName"></div>
+                <div class="file-size" id="fileSize"></div>
+                <button class="file-remove" id="fileRemove">&times;</button>
+              </div>
+            </div>
+
+            <!-- Paste Tab -->
+            <div class="tab-content" id="tab-paste">
+              <textarea class="text-input" id="textInput" placeholder="Paste raw invoice text, OCR output, or email content here..."></textarea>
+            </div>
+
+            <!-- Examples -->
+            <div class="examples-row">
+              <button class="example-btn" data-example="invoice-simple.txt">Simple</button>
+              <button class="example-btn" data-example="invoice-complex.txt">Complex</button>
+              <button class="example-btn" data-example="invoice-messy.txt">Messy</button>
+              <button class="example-btn" data-example="invoice-international.txt">International</button>
+              <button class="example-btn" data-example="invoice-duplicate.txt">Duplicate</button>
+            </div>
+
+            <button class="process-btn" id="processBtn">Process Invoice</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Results -->
+      <div class="results-area" id="resultsArea">
+        <div class="card">
+          <div class="card-body">
+            <div class="empty-state" id="emptyState">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+              <h3>No invoice processed yet</h3>
+              <p>Upload a file or paste invoice text, then click "Process Invoice" to run the 4-agent pipeline.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <h3>Processing Invoice</h3>
+      <p>Running 4-agent Claude pipeline...</p>
+      <div class="loading-step" id="loadingStep">Step 1: Extracting data...</div>
+    </div>
+  </div>
+
+<script>
+// ─── State ───
+let selectedFile = null;
+let activeTab = 'upload';
+
+// ─── Tab Switching ───
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('tab-' + activeTab).classList.add('active');
+  });
+});
+
+// ─── Drop Zone ───
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const filePreview = document.getElementById('filePreview');
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+document.getElementById('fileRemove').addEventListener('click', () => {
+  selectedFile = null;
+  filePreview.classList.remove('visible');
+  fileInput.value = '';
+});
+
+function handleFile(file) {
+  selectedFile = file;
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = formatBytes(file.size);
+  filePreview.classList.add('visible');
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// ─── Example Invoices ───
+document.querySelectorAll('.example-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const name = btn.dataset.example;
+    try {
+      const res = await fetch('/api/examples/' + name);
+      const text = await res.text();
+      document.getElementById('textInput').value = text;
+      // Switch to paste tab
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelector('[data-tab="paste"]').classList.add('active');
+      document.getElementById('tab-paste').classList.add('active');
+      activeTab = 'paste';
+    } catch (err) {
+      console.error('Failed to load example:', err);
+    }
+  });
+});
+
+// ─── Pipeline Stepper ───
+function resetStepper() {
+  document.querySelectorAll('.step-indicator').forEach(s => s.className = 'step-indicator');
+  document.querySelectorAll('.step-connector').forEach(c => c.className = 'step-connector');
+}
+
+function setStepActive(n) {
+  resetStepper();
+  for (let i = 1; i < n; i++) {
+    document.querySelector(`.step-indicator[data-step="${i}"]`).classList.add('done');
+    document.querySelector(`.step-connector[data-after="${i}"]`)?.classList.add('done');
+  }
+  document.querySelector(`.step-indicator[data-step="${n}"]`).classList.add('active');
+}
+
+function setAllDone() {
+  document.querySelectorAll('.step-indicator').forEach(s => { s.className = 'step-indicator done'; });
+  document.querySelectorAll('.step-connector').forEach(c => { c.className = 'step-connector done'; });
+}
+
+// ─── Loading animation ───
+let loadingInterval;
+function startLoading() {
+  document.getElementById('loadingOverlay').classList.add('visible');
+  const steps = [
+    'Step 1: Extracting invoice data...',
+    'Step 2: Validating against business rules...',
+    'Step 3: Classifying expense category...',
+    'Step 4: Making approval decision...',
+  ];
+  let i = 0;
+  setStepActive(1);
+  document.getElementById('loadingStep').textContent = steps[0];
+  loadingInterval = setInterval(() => {
+    i++;
+    if (i < steps.length) {
+      document.getElementById('loadingStep').textContent = steps[i];
+      setStepActive(i + 1);
+    }
+  }, 6000);
+}
+function stopLoading() {
+  document.getElementById('loadingOverlay').classList.remove('visible');
+  clearInterval(loadingInterval);
+  setAllDone();
+}
+
+// ─── Process ───
+document.getElementById('processBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('processBtn');
+  btn.disabled = true;
+
+  try {
+    let res;
+    if (activeTab === 'upload' && selectedFile) {
+      const form = new FormData();
+      form.append('invoice', selectedFile);
+      startLoading();
+      res = await fetch('/api/process-invoice', { method: 'POST', body: form });
+    } else if (activeTab === 'paste') {
+      const text = document.getElementById('textInput').value.trim();
+      if (!text) { btn.disabled = false; return; }
+      startLoading();
+      res = await fetch('/api/process-invoice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ invoiceText: text }),
+      });
+    } else {
+      btn.disabled = false;
+      return;
+    }
+
+    const data = await res.json();
+    stopLoading();
+    renderResults(data);
+  } catch (err) {
+    stopLoading();
+    resetStepper();
+    alert('Error: ' + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ─── Render Results ───
+function renderResults(data) {
+  const area = document.getElementById('resultsArea');
+  let html = '';
+
+  // Decision Banner
+  if (data.decision?.data) {
+    const d = data.decision.data;
+    html += `
+      <div class="decision-banner ${d.decision}">
+        <div class="decision-badge">${d.decision.replace(/_/g, ' ')}</div>
+        <div class="decision-info">
+          <div class="decision-summary">${esc(d.summary)}</div>
+        </div>
+        <div class="decision-confidence">${Math.round(d.confidence * 100)}%</div>
+      </div>`;
+  }
+
+  // Result cards
+  html += '<div class="result-grid">';
+
+  // 1. Extraction
+  if (data.extraction?.data) {
+    const e = data.extraction.data;
+    html += resultCard(1, 'Extraction', data.extraction.latencyMs, `
+      <div class="field-grid">
+        <span class="field-label">Vendor</span><span class="field-value">${esc(e.vendorName)}</span>
+        <span class="field-label">Invoice #</span><span class="field-value">${esc(e.invoiceNumber)}</span>
+        <span class="field-label">Date</span><span class="field-value">${esc(e.invoiceDate)}</span>
+        <span class="field-label">Due Date</span><span class="field-value">${esc(e.dueDate || 'N/A')}</span>
+        <span class="field-label">Line Items</span><span class="field-value">${e.lineItems.length}</span>
+        <span class="field-label">Subtotal</span><span class="field-value">${esc(e.currency)} ${e.subtotal.toLocaleString('en', {minimumFractionDigits:2})}</span>
+        <span class="field-label">Tax</span><span class="field-value">${esc(e.currency)} ${(e.taxAmount||0).toLocaleString('en', {minimumFractionDigits:2})}${e.taxRate ? ' (' + (e.taxRate*100).toFixed(0) + '%)' : ''}</span>
+        <span class="field-label">Total</span><span class="field-value" style="font-weight:700;font-size:0.9rem">${esc(e.currency)} ${e.total.toLocaleString('en', {minimumFractionDigits:2})}</span>
+        <span class="field-label">Confidence</span><span class="field-value">${confidenceTag(e.extractionConfidence)}</span>
+      </div>
+      ${e.ambiguities.length ? '<div style="margin-top:0.75rem"><span class="field-label">Ambiguities</span>' + e.ambiguities.map(a => '<div class="issue-item" style="margin-top:0.35rem">' + esc(a) + '</div>').join('') + '</div>' : ''}
+    `, true);
+  }
+
+  // 2. Validation
+  if (data.validation?.data) {
+    const v = data.validation.data;
+    html += resultCard(2, 'Validation', data.validation.latencyMs, `
+      <div class="field-grid">
+        <span class="field-label">Valid</span><span class="field-value">${v.isValid ? '<span class="tag tag-green">PASS</span>' : '<span class="tag tag-red">FAIL</span>'}</span>
+        <span class="field-label">Risk Score</span><span class="field-value">${riskTag(v.riskScore)}</span>
+        <span class="field-label">Math</span><span class="field-value">
+          ${checkIcon(v.mathVerification.lineItemsMatchSubtotal)} Items
+          ${checkIcon(v.mathVerification.taxCalculationCorrect)} Tax
+          ${checkIcon(v.mathVerification.totalMatchesSubtotalPlusTax)} Total
+        </span>
+        <span class="field-label">Duplicate</span><span class="field-value">${v.duplicateCheck.isDuplicate ? '<span class="tag tag-red">YES</span>' : '<span class="tag tag-green">No</span>'}</span>
+      </div>
+      ${v.issues.length ? '<div class="issues-list">' + v.issues.map(i => `
+        <div class="issue-item">
+          <span class="issue-severity" style="background:${i.severity==='error'?'var(--red-bg)':'var(--yellow-bg)'};color:${i.severity==='error'?'var(--red)':'var(--yellow)'};border:1px solid ${i.severity==='error'?'var(--red-border)':'var(--yellow-border)'}">${i.severity}</span>
+          <div><strong>${esc(i.field)}:</strong> ${esc(i.message)}</div>
+        </div>
+      `).join('') + '</div>' : ''}
+      ${v.reasoning.length ? '<ul class="reasoning-list">' + v.reasoning.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' : ''}
+    `, true);
+  }
+
+  // 3. Classification
+  if (data.classification?.data) {
+    const c = data.classification.data;
+    html += resultCard(3, 'Classification', data.classification.latencyMs, `
+      <div class="field-grid">
+        <span class="field-label">Category</span><span class="field-value"><span class="tag tag-blue">${esc(c.expenseCategory)}</span></span>
+        <span class="field-label">Department</span><span class="field-value">${esc(c.department)}</span>
+        <span class="field-label">Cost Center</span><span class="field-value" style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">${esc(c.costCenter)}</span>
+        <span class="field-label">GL Account</span><span class="field-value" style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">${esc(c.glAccountCode)}</span>
+        <span class="field-label">Approver</span><span class="field-value">${esc(c.approver)}</span>
+        <span class="field-label">Tier</span><span class="field-value">${esc(c.approvalTier)}</span>
+        <span class="field-label">Priority</span><span class="field-value">${priorityTag(c.priority)}</span>
+      </div>
+    `, true);
+  }
+
+  // 4. Decision
+  if (data.decision?.data) {
+    const d = data.decision.data;
+    html += resultCard(4, 'Decision', data.decision.latencyMs, `
+      <div style="margin-bottom:0.75rem">
+        ${d.reasoning.map(r => '<div class="issue-item">' + esc(r) + '</div>').join('')}
+      </div>
+      ${d.nextActions.length ? '<div class="field-label" style="margin-bottom:0.4rem">Next Actions</div>' + d.nextActions.map(a => '<div class="issue-item" style="border-left:2px solid var(--accent);padding-left:0.75rem">' + esc(a) + '</div>').join('') : ''}
+    `, true);
+  }
+
+  html += '</div>';
+
+  // Stats bar
+  html += `
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-label">Total Time</span>
+        <span class="stat-value">${(data.totalLatencyMs / 1000).toFixed(1)}s</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Tokens</span>
+        <span class="stat-value">${(data.totalTokens.inputTokens + data.totalTokens.outputTokens).toLocaleString()}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Steps</span>
+        <span class="stat-value">${[data.extraction,data.validation,data.classification,data.decision].filter(s=>s?.success).length}/4</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Pipeline ID</span>
+        <span class="stat-value" style="font-size:0.7rem">${data.id?.slice(0,8)}</span>
+      </div>
+    </div>`;
+
+  area.innerHTML = html;
+
+  // Toggle cards
+  area.querySelectorAll('.result-card-header').forEach(h => {
+    h.addEventListener('click', () => h.closest('.result-card').classList.toggle('open'));
+  });
+}
+
+function resultCard(num, title, ms, body, open = false) {
+  return `
+    <div class="result-card${open ? ' open' : ''}">
+      <div class="result-card-header">
+        <div class="result-card-step">
+          <div class="result-card-num">${num}</div>
+          <div class="result-card-name">${title}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          <div class="result-card-time">${(ms/1000).toFixed(1)}s</div>
+          <svg class="result-card-chevron" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </div>
+      <div class="result-card-body">${body}</div>
+    </div>`;
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+
+function checkIcon(ok) {
+  return ok
+    ? '<span style="color:var(--green)">&#10003;</span>'
+    : '<span style="color:var(--red)">&#10007;</span>';
+}
+
+function confidenceTag(c) {
+  const pct = Math.round(c * 100);
+  if (pct >= 80) return `<span class="tag tag-green">${pct}%</span>`;
+  if (pct >= 50) return `<span class="tag tag-yellow">${pct}%</span>`;
+  return `<span class="tag tag-red">${pct}%</span>`;
+}
+
+function riskTag(score) {
+  if (score <= 20) return `<span class="tag tag-green">${score}/100</span>`;
+  if (score <= 60) return `<span class="tag tag-yellow">${score}/100</span>`;
+  return `<span class="tag tag-red">${score}/100</span>`;
+}
+
+function priorityTag(p) {
+  const colors = { low: 'tag-green', normal: 'tag-blue', high: 'tag-yellow', urgent: 'tag-red' };
+  return `<span class="tag ${colors[p] || 'tag-blue'}">${p}</span>`;
+}
+</script>
+</body>
+</html>

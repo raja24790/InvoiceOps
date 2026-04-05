@@ -1,0 +1,33 @@
+TechSupply Inc
+Enterprise Technology Solutions
+800 Market Street, Floor 12
+San Francisco, CA 94103
+
+INVOICE
+
+To: KraftX Works
+    456 Innovation Blvd
+    Austin, TX 78701
+
+Invoice No:  TS-2024-0891
+Date:        03/28/2026
+Due:         04/27/2026
+Terms:       Net 30
+
+Item                                  Qty    Price       Total
+────────────────────────────────────────────────────────────────
+Dell Latitude 5540 Laptop              5    $680.00    $3,400.00
+Laptop Docking Station (USB-C)         5     $95.00      $475.00
+Wireless Mouse & Keyboard Kit          5     $45.00      $225.00
+
+                                              Subtotal: $4,100.00
+                                              Tax (10%):  $410.00
+                                              ─────────────────
+                                              Total:    $4,510.00
+
+Remittance:
+Please make checks payable to TechSupply Inc
+Or wire to: Wells Fargo Acct #****7623, Routing #121000248
+
+Note: This replaces our previous invoice TS-2024-0889 which
+contained a pricing error. Please disregard the earlier invoice.

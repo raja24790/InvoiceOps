@@ -1,0 +1,61 @@
+═══════════════════════════════════════════════════════════
+                    CLOUDSERVE PRO
+              Enterprise Cloud Solutions
+         2100 Cloud Way, Seattle, WA 98101
+          Tel: (206) 555-0199 | Fax: (206) 555-0200
+          Email: billing@cloudservepro.com
+═══════════════════════════════════════════════════════════
+
+                    TAX INVOICE
+
+Bill To:                          Ship To:
+KraftX Works                      Same as Bill To
+456 Innovation Blvd
+Austin, TX 78701
+Attn: Accounts Payable
+
+Invoice #: CSP-10098
+Date: 2026-03-28
+Due Date: 2026-04-27
+PO Number: PO-2026-0442
+Terms: Net 30
+
+──────────────────────────────────────────────────────────
+ #  Description                        Qty  Unit$     Amt
+──────────────────────────────────────────────────────────
+ 1  AWS EC2 m5.xlarge (monthly)         12  $185.00  $2,220.00
+ 2  AWS RDS PostgreSQL db.r5.lg          4  $320.00  $1,280.00
+ 3  AWS S3 Storage (5TB tier)            1  $115.00    $115.00
+ 4  AWS CloudFront CDN                   1   $89.00     $89.00
+ 5  SSL Certificate (Wildcard)           3   $45.00    $135.00
+ 6  Load Balancer (Application)          2  $162.00    $324.00
+ 7  Managed Kubernetes Cluster           1  $450.00    $450.00
+ 8  Container Registry (Pro)             1   $35.00     $35.00
+ 9  CI/CD Pipeline Runner               4   $75.00    $300.00
+10  Monitoring & Alerting Suite          1  $200.00    $200.00
+11  Log Aggregation (500GB/mo)           1  $175.00    $175.00
+12  DDoS Protection (Advanced)           1  $250.00    $250.00
+13  Backup & Disaster Recovery           1  $185.00    $185.00
+14  24/7 Premium Support                 1  $500.00    $500.00
+15  Security Compliance Scan             2   $95.00    $190.00
+16  Network Firewall Rules Mgmt          1  $120.00    $120.00
+17  GPU Compute Cluster (A100)           8  $2,400.00 $19,200.00
+18  Data Transfer (50TB egress)          1  $4,500.00  $4,500.00
+19  Dedicated VPN Gateway                2  $350.00    $700.00
+20  Enterprise SSO Integration           1  $1,200.00  $1,200.00
+──────────────────────────────────────────────────────────
+                               Subtotal:         $32,168.00
+                               Sales Tax (10%):   $3,216.80
+                               ─────────────────────────────
+                               TOTAL DUE:        $35,384.80
+
+Payment Instructions:
+Wire Transfer to:
+Bank: Pacific Northwest Bank
+Account Name: CloudServe Pro Inc
+Account #: 7788-4455-2211
+Routing #: 325070760
+Swift: PNWBUS66
+
+LATE PAYMENT: 1.5% monthly interest on overdue balances.
+Questions? Contact billing@cloudservepro.com

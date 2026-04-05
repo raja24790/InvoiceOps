@@ -1,0 +1,31 @@
+INVOICE
+
+From: Acme Corp
+123 Business Ave, Suite 400
+San Francisco, CA 94102
+
+To: KraftX Works
+456 Innovation Blvd
+Austin, TX 78701
+
+Invoice Number: ACM-88910
+Invoice Date: March 25, 2026
+Due Date: April 24, 2026
+Payment Terms: Net 30
+
+Description                     Qty    Unit Price    Amount
+─────────────────────────────────────────────────────────────
+Widget Pro License (Annual)       5      $200.00    $1,000.00
+Setup & Configuration Fee         1      $350.00      $350.00
+Training Session (2 hrs)          2      $125.00      $250.00
+
+                                          Subtotal: $1,600.00
+                                          Tax (10%):  $160.00
+                                          TOTAL:    $1,760.00
+
+Payment Method: Wire Transfer
+Bank: First National Bank
+Account: ****4521
+Routing: 021000021
+
+Thank you for your business!

@@ -1,0 +1,42 @@
+                    ╔══════════════════════════════╗
+                    ║    RECHNUNG / INVOICE        ║
+                    ╚══════════════════════════════╝
+
+NovaTech Solutions AG
+Bahnhofstrasse 42
+8001 Zürich, Switzerland
+USt-IdNr: CHE-123.456.789
+Handelsregister: CH-020.3.012.345-6
+
+An / To:
+KraftX Works
+456 Innovation Blvd
+Austin, TX 78701, USA
+
+Rechnungsnummer / Invoice No: NTS-2026-CH-0041
+Rechnungsdatum / Invoice Date: 27.03.2026
+Fälligkeitsdatum / Due Date: 26.04.2026
+Zahlungsbedingungen / Terms: Net 30
+
+──────────────────────────────────────────────────────────────
+Beschreibung / Description          Menge/Qty  Preis/Price  Betrag/Amount
+──────────────────────────────────────────────────────────────────
+UI/UX Design Services                  80 hrs    €95.00     €7,600.00
+Frontend Development (React)           120 hrs   €110.00    €13,200.00
+API Integration & Testing              40 hrs    €105.00    €4,200.00
+Project Management                     20 hrs    €85.00     €1,700.00
+
+                                                Zwischensumme / Subtotal: €26,700.00
+                                                USt / VAT (19%):          €5,073.00
+                                                ──────────────────────────
+                                                Gesamtbetrag / Total:     €31,773.00
+
+Bankverbindung / Banking Details:
+Bank: UBS AG
+IBAN: CH93 0076 2011 6238 5295 7
+BIC/SWIFT: UBSWCHZH80A
+
+Hinweis: Reverse Charge - Steuerschuldnerschaft des Leistungsempfängers
+Note: Reverse charge - VAT to be accounted for by the recipient
+
+Vielen Dank für Ihr Vertrauen! / Thank you for your business!
