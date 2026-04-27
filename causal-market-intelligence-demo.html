@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Causal Market OS Demo</title>
+  <style>
+    :root {
+      --bg: #f5f7f9;
+      --surface: #ffffff;
+      --surface-2: #eef3f6;
+      --ink: #142027;
+      --muted: #63727d;
+      --line: #d8e0e5;
+      --blue: #2368a2;
+      --cyan: #1d8aa5;
+      --green: #227a4f;
+      --amber: #a86416;
+      --red: #b0443e;
+      --violet: #6849a8;
+      --shadow: 0 18px 45px rgba(31, 45, 54, 0.08);
+      --radius: 8px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, rgba(35, 104, 162, 0.08), transparent 300px),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: #101a20;
+      color: #eaf1f4;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 30% 28%, #65d5c8, transparent 28%),
+        radial-gradient(circle at 70% 62%, #f0a33b, transparent 30%),
+        linear-gradient(135deg, #224f75, #1c7f69);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.1;
+      font-weight: 760;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 4px;
+      color: #9fb2bd;
+      font-size: 12px;
+      font-weight: 520;
+    }
+
+    .side-section-title {
+      margin: 8px 8px 4px;
+      color: #8298a5;
+      font-size: 11px;
+      font-weight: 760;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      width: 100%;
+      border: 0;
+      color: #dce8ed;
+      background: transparent;
+      padding: 10px 10px;
+      text-align: left;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      color: #d4ecf2;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+
+    .nav-count {
+      font-size: 11px;
+      color: #9fb2bd;
+    }
+
+    .sidebar-status {
+      margin-top: auto;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: #b7c7d0;
+      font-size: 12px;
+    }
+
+    .status-row strong {
+      color: #f1f7f9;
+    }
+
+    .pulse-line {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .pulse-line span {
+      display: block;
+      width: 74%;
+      height: 100%;
+      background: linear-gradient(90deg, #4bc2b4, #e59d3d);
+      border-radius: 99px;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 18px;
+    }
+
+    .topbar {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .topbar-title h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+      font-weight: 780;
+    }
+
+    .topbar-title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .control,
+    .primary-control {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 38px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 11px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(20, 32, 39, 0.04);
+    }
+
+    .primary-control {
+      border-color: #1f6f87;
+      background: #1f6f87;
+      color: #fff;
+    }
+
+    .control:hover,
+    .primary-control:hover {
+      filter: brightness(0.98);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.88fr) minmax(520px, 1.62fr) minmax(310px, 0.95fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(196, 207, 214, 0.86);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      min-height: 52px;
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(250, 252, 253, 0.78);
+    }
+
+    .panel-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 780;
+    }
+
+    .panel-header span {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 28px rgba(20, 32, 39, 0.05);
+      min-height: 96px;
+    }
+
+    .metric label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 9px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 22px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 740;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill.red {
+      color: #8f2d2a;
+      background: #fae6e3;
+      border-color: #f1c7c2;
+    }
+
+    .pill.amber {
+      color: #7f4d10;
+      background: #fff0d8;
+      border-color: #f0d39e;
+    }
+
+    .pill.green {
+      color: #17613e;
+      background: #e0f2e9;
+      border-color: #b9dfca;
+    }
+
+    .pill.blue {
+      color: #1a5484;
+      background: #e4eff8;
+      border-color: #c4d9ea;
+    }
+
+    .pill.violet {
+      color: #553990;
+      background: #ede7fb;
+      border-color: #d8cff1;
+    }
+
+    .event-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .event-item {
+      width: 100%;
+      min-height: 118px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 8px;
+    }
+
+    .event-item:hover,
+    .event-item.active {
+      border-color: #a9c3d6;
+      border-left-color: var(--amber);
+      box-shadow: 0 10px 24px rgba(20, 32, 39, 0.08);
+    }
+
+    .event-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .event-title {
+      font-weight: 760;
+      line-height: 1.25;
+      font-size: 13px;
+    }
+
+    .event-meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .event-bars {
+      display: grid;
+      gap: 7px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 36px;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .bar {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+    }
+
+    .canvas-wrap {
+      position: relative;
+      height: 430px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(rgba(22, 42, 54, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 42, 54, 0.045) 1px, transparent 1px),
+        #fbfdfe;
+      background-size: 28px 28px;
+      overflow: hidden;
+    }
+
+    #impactCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .graph-overlay {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .overlay-chip {
+      display: inline-flex;
+      min-height: 28px;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(202, 213, 219, 0.88);
+      color: var(--muted);
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(20, 32, 39, 0.07);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: var(--blue);
+      flex: 0 0 auto;
+    }
+
+    .dot.amber {
+      background: var(--amber);
+    }
+
+    .dot.green {
+      background: var(--green);
+    }
+
+    .dot.red {
+      background: var(--red);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .mini-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+      min-height: 148px;
+    }
+
+    .mini-panel h4 {
+      margin: 0 0 9px;
+      font-size: 12px;
+      color: #344852;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .chain {
+      display: grid;
+      gap: 8px;
+    }
+
+    .chain-step {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 8px;
+      align-items: start;
+      color: #2d3e47;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: #e8f2f5;
+      color: #1d657b;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .list li {
+      display: grid;
+      grid-template-columns: 8px 1fr;
+      gap: 8px;
+      color: #2d3e47;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .list li:before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-top: 4px;
+      border-radius: 99px;
+      background: #9db0ba;
+    }
+
+    .asset-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .asset-table th,
+    .asset-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .asset-table th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 760;
+      background: #f7fafb;
+    }
+
+    .asset-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .right-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .signal-summary {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 10px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .summary-row span:first-child {
+      color: var(--muted);
+    }
+
+    .summary-row strong {
+      font-weight: 760;
+    }
+
+    .agent-grid {
+      display: grid;
+      gap: 9px;
+    }
+
+    .agent {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      min-height: 54px;
+    }
+
+    .agent strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .agent span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .agent-state {
+      font-size: 11px;
+      font-weight: 760;
+      color: var(--green);
+      font-family: var(--mono);
+    }
+
+    .lower {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .scenario-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 150px;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .scenario-input {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-height: 40px;
+      background: #fff;
+      color: var(--ink);
+      width: 100%;
+    }
+
+    .scenario-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 7px 10px;
+      cursor: pointer;
+      color: #31454f;
+      font-size: 12px;
+    }
+
+    .preset:hover,
+    .preset.active {
+      border-color: #8ab5c5;
+      background: #e9f5f8;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .slider-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 7px;
+    }
+
+    .slider-box input {
+      width: 100%;
+      accent-color: var(--cyan);
+    }
+
+    .scenario-output {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+      min-height: 146px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .scenario-output strong {
+      font-size: 13px;
+    }
+
+    .scenario-output p {
+      margin: 0;
+      color: #344852;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .relationship-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .relationship {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 11px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .relationship-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .relationship-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .rel-stat {
+      min-height: 54px;
+      border: 1px solid #e4eaee;
+      border-radius: 7px;
+      padding: 8px;
+      background: #fafcfd;
+    }
+
+    .rel-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .rel-stat strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    @media (max-width: 1320px) {
+      .layout {
+        grid-template-columns: minmax(280px, 0.9fr) minmax(520px, 1.55fr);
+      }
+
+      .right-stack {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1040px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        padding: 14px;
+      }
+
+      .nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .sidebar-status {
+        margin-top: 0;
+      }
+
+      .metrics,
+      .lower,
+      .right-stack {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrap {
+        height: 390px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .main {
+        padding: 12px;
+      }
+
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        justify-content: stretch;
+      }
+
+      .top-actions .control,
+      .top-actions .primary-control {
+        flex: 1 1 auto;
+      }
+
+      .nav,
+      .metrics,
+      .detail-grid,
+      .lower,
+      .right-stack,
+      .slider-grid,
+      .scenario-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .relationship-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+
+      .canvas-wrap {
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>Causal Market OS</h1>
+          <span>Consequence intelligence</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-section-title">Workspaces</div>
+        <nav class="nav" aria-label="Primary">
+          <button class="active" type="button"><span class="nav-icon">ER</span><span>Event Radar</span><span class="nav-count">24</span></button>
+          <button type="button"><span class="nav-icon">CI</span><span>Causal Impact</span><span class="nav-count">8</span></button>
+          <button type="button"><span class="nav-icon">PF</span><span>Portfolio</span><span class="nav-count">16</span></button>
+          <button type="button"><span class="nav-icon">SC</span><span>Scenarios</span><span class="nav-count">5</span></button>
+          <button type="button"><span class="nav-icon">AG</span><span>Agents</span><span class="nav-count">18</span></button>
+          <button type="button"><span class="nav-icon">AU</span><span>Audit</span><span class="nav-count">119</span></button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="side-section-title">Signal Filters</div>
+        <nav class="nav" aria-label="Filters">
+          <button type="button"><span class="nav-icon">AI</span><span>AI Infrastructure</span><span class="nav-count">High</span></button>
+          <button type="button"><span class="nav-icon">CO</span><span>Commodities</span><span class="nav-count">Live</span></button>
+          <button type="button"><span class="nav-icon">FX</span><span>Macro and FX</span><span class="nav-count">New</span></button>
+        </nav>
+      </div>
+
+      <div class="sidebar-status">
+        <div class="status-row"><span>Agent mesh</span><strong>18 active</strong></div>
+        <div class="status-row"><span>Source streams</span><strong>1.2M</strong></div>
+        <div class="status-row"><span>Latency target</span><strong>42 sec</strong></div>
+        <div class="pulse-line" aria-hidden="true"><span></span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2>Live Causal Intelligence Dashboard</h2>
+          <p>Real-time event detection, relationship intelligence, ripple simulation, and portfolio-specific impact ranking.</p>
+        </div>
+        <div class="top-actions">
+          <button class="control" type="button" id="refreshButton">Refresh signals</button>
+          <button class="control" type="button" id="exportButton">Export memo</button>
+          <button class="primary-control" type="button" id="runAgentsButton">Run agents</button>
+        </div>
+      </header>
+
+      <section class="metrics" aria-label="Current signal metrics">
+        <div class="metric">
+          <label>Ripple score <span class="pill red">Elevated</span></label>
+          <strong id="metricRipple">86</strong>
+          <small id="metricRippleText">Multi-hop effect likely across AI infrastructure and semis.</small>
+        </div>
+        <div class="metric">
+          <label>Time advantage <span class="pill green">Early</span></label>
+          <strong id="metricLead">47m</strong>
+          <small>Before broad financial media consensus.</small>
+        </div>
+        <div class="metric">
+          <label>Hidden exposure <span class="pill amber">Material</span></label>
+          <strong id="metricExposure">$18.4M</strong>
+          <small id="metricExposureText">Estimated watchlist exposure at risk.</small>
+        </div>
+        <div class="metric">
+          <label>Agent agreement <span class="pill blue">Cross-check</span></label>
+          <strong id="metricAgreement">11/13</strong>
+          <small>Contrarian and disconfirmation agents still monitoring.</small>
+        </div>
+      </section>
+
+      <section class="layout">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Event Radar</h3>
+            <span>Ranked by causal relevance</span>
+          </div>
+          <div class="panel-body">
+            <div class="event-list" id="eventList"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 id="impactTitle">Causal Impact Explorer</h3>
+            <span id="impactSub">Live chain</span>
+          </div>
+          <div class="panel-body">
+            <div class="canvas-wrap">
+              <canvas id="impactCanvas"></canvas>
+              <div class="graph-overlay">
+                <span class="overlay-chip"><span class="dot red"></span>Event source</span>
+                <span class="overlay-chip"><span class="dot amber"></span>Operational mechanism</span>
+                <span class="overlay-chip"><span class="dot green"></span>Tradable exposure</span>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="mini-panel">
+                <h4>Primary Chain</h4>
+                <div class="chain" id="primaryChain"></div>
+              </div>
+              <div class="mini-panel">
+                <h4>Watch And Disconfirm</h4>
+                <ul class="list" id="watchList"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-stack">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Signal Brief</h3>
+              <span id="briefConfidence">Confidence 78%</span>
+            </div>
+            <div class="panel-body">
+              <div class="signal-summary" id="signalSummary"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Agent Mesh</h3>
+              <span>Specialist workers</span>
+            </div>
+            <div class="panel-body">
+              <div class="agent-grid" id="agentGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lower">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Scenario Simulator</h3>
+            <span>Counterfactual impact</span>
+          </div>
+          <div class="panel-body">
+            <div class="scenario-controls">
+              <input class="scenario-input" id="scenarioInput" value="What happens if Taiwan fab output is disrupted for 7 days?">
+              <button class="primary-control" id="simulateButton" type="button">Simulate</button>
+            </div>
+            <div class="scenario-presets" id="scenarioPresets">
+              <button class="preset active" type="button" data-scenario="taiwan">Taiwan fab disruption</button>
+              <button class="preset" type="button" data-scenario="copper">Copper port strike</button>
+              <button class="preset" type="button" data-scenario="oil">Oil shock</button>
+              <button class="preset" type="button" data-scenario="export">Export controls</button>
+            </div>
+            <div class="slider-grid">
+              <div class="slider-box">
+                <label><span>Severity</span><strong id="severityValue">68</strong></label>
+                <input id="severitySlider" type="range" min="1" max="100" value="68">
+              </div>
+              <div class="slider-box">
+                <label><span>Duration days</span><strong id="durationValue">7</strong></label>
+                <input id="durationSlider" type="range" min="1" max="45" value="7">
+              </div>
+              <div class="slider-box">
+                <label><span>Market stress</span><strong id="stressValue">54</strong></label>
+                <input id="stressSlider" type="range" min="1" max="100" value="54">
+              </div>
+            </div>
+            <div class="scenario-output" id="scenarioOutput"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Relationship Intelligence</h3>
+            <span>Not just graph edges</span>
+          </div>
+          <div class="panel-body">
+            <div class="relationship-list" id="relationshipList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lower">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Portfolio Impact</h3>
+            <span>Demo holdings</span>
+          </div>
+          <div class="panel-body">
+            <table class="asset-table">
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Exposure</th>
+                  <th>Path</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody id="portfolioRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Evidence And Audit</h3>
+            <span id="auditStamp">Model run CM-0428</span>
+          </div>
+          <div class="panel-body">
+            <table class="asset-table">
+              <thead>
+                <tr>
+                  <th>Claim</th>
+                  <th>Evidence</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="auditRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Static product demo with mock data. The intended production version would connect licensed market data, real-time event streams, private portfolio data, and audited model outputs.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const events = [
+      {
+        id: "taiwan-quake",
+        title: "Earthquake reported near Taiwan semiconductor corridor",
+        type: "Physical risk",
+        location: "Hsinchu, Taiwan",
+        severity: 86,
+        confidence: 78,
+        lead: "47m",
+        exposure: "$18.4M",
+        agreement: "11/13",
+        horizon: "6h / 5d / 8w",
+        priced: "Partially priced in futures, not yet in hyperscaler baskets",
+        summary: "A moderate earthquake near the semiconductor manufacturing corridor may affect inspection cycles, output scheduling, and investor perception of AI supply continuity.",
+        direction: "Negative for fab-dependent AI hardware names if disruption exceeds 48 hours; positive for memory pricing if supply concerns persist.",
+        assets: [
+          ["NVDA", "$4.8M", "TSMC capacity -> GPU supply", "High"],
+          ["AMD", "$2.1M", "Advanced packaging -> launch timing", "Medium"],
+          ["TSM", "$3.9M", "Fab inspection -> utilization", "High"],
+          ["SMH", "$5.6M", "Basket exposure -> sector beta", "High"],
+          ["MSFT", "$2.0M", "GPU availability -> capex timing", "Medium"]
+        ],
+        chain: [
+          "Earthquake near Hsinchu industrial zone",
+          "Fab inspection and tool recalibration risk",
+          "Advanced packaging and wafer output uncertainty",
+          "GPU supply continuity narrative accelerates",
+          "Semiconductor basket reprices through volatility and ETF flows"
+        ],
+        watch: [
+          "TSMC facility status updates and local power grid reports",
+          "Aftershock frequency over next 24 hours",
+          "Equipment vendor commentary from ASML and Applied Materials",
+          "Options skew in SMH, NVDA, AMD, and TSM",
+          "Disconfirm if fabs report normal operations within 24 hours"
+        ],
+        relationships: [
+          { title: "TSMC -> Nvidia", type: "manufacturing dependency", materiality: "Critical", lag: "0 to 90d", confidence: "82%" },
+          { title: "Taiwan power grid -> Fab uptime", type: "facility dependency", materiality: "High", lag: "0 to 72h", confidence: "74%" },
+          { title: "SMH ETF -> Component equities", type: "flow transmission", materiality: "High", lag: "0 to 6h", confidence: "69%" }
+        ],
+        evidence: [
+          ["Facility proximity", "Geocoded fab cluster within affected corridor", "Verified"],
+          ["Market response", "Semis underperform broad tech by 0.8 percent", "Live"],
+          ["Narrative signal", "Local reports rising faster than US coverage", "Early"]
+        ],
+        nodes: [
+          { id: "quake", label: "Quake", type: "event", x: 0.10, y: 0.42 },
+          { id: "power", label: "Power grid", type: "mechanism", x: 0.30, y: 0.28 },
+          { id: "fab", label: "Fab uptime", type: "mechanism", x: 0.48, y: 0.42 },
+          { id: "pack", label: "Advanced packaging", type: "mechanism", x: 0.66, y: 0.25 },
+          { id: "gpu", label: "GPU supply", type: "mechanism", x: 0.66, y: 0.58 },
+          { id: "nvda", label: "NVDA", type: "asset", x: 0.86, y: 0.35 },
+          { id: "smh", label: "SMH", type: "asset", x: 0.86, y: 0.62 }
+        ],
+        links: [
+          ["quake", "power"], ["quake", "fab"], ["power", "fab"], ["fab", "pack"], ["fab", "gpu"], ["pack", "nvda"], ["gpu", "nvda"], ["gpu", "smh"]
+        ]
+      },
+      {
+        id: "red-sea",
+        title: "Red Sea insurance premiums jump after shipping incident",
+        type: "Logistics risk",
+        location: "Bab el-Mandeb",
+        severity: 74,
+        confidence: 83,
+        lead: "31m",
+        exposure: "$11.2M",
+        agreement: "10/13",
+        horizon: "3h / 3d / 6w",
+        priced: "Oil moved, consumer goods baskets lagging",
+        summary: "A shipping security incident is pushing route-risk premiums higher and may reroute container traffic around Africa if the incident pattern repeats.",
+        direction: "Positive for shipping rates and energy risk premium; negative for retailers with tight delivery windows and low pricing power.",
+        assets: [
+          ["XLE", "$2.8M", "Security risk -> oil premium", "Medium"],
+          ["WMT", "$1.7M", "Route delay -> inventory timing", "Low"],
+          ["FDX", "$1.4M", "Air freight substitution", "Medium"],
+          ["MAERSK", "$3.0M", "Rate uplift -> operating leverage", "High"],
+          ["DXY", "$2.3M", "Risk-off -> dollar bid", "Low"]
+        ],
+        chain: [
+          "Shipping incident near Bab el-Mandeb",
+          "Insurance premiums and route risk rise",
+          "Vessels reroute around Cape of Good Hope",
+          "Transit times and spot freight rates increase",
+          "Retail, industrial, and energy-linked assets reprice"
+        ],
+        watch: [
+          "War-risk insurance quotes",
+          "AIS rerouting pattern over 48 hours",
+          "Brent front-month move vs shipping equities",
+          "Retail inventory commentary",
+          "Disconfirm if convoy guidance restores normal traffic"
+        ],
+        relationships: [
+          { title: "Red Sea route -> Europe import timing", type: "logistics dependency", materiality: "High", lag: "2 to 21d", confidence: "77%" },
+          { title: "Route risk -> Brent risk premium", type: "commodity narrative", materiality: "Medium", lag: "0 to 24h", confidence: "72%" },
+          { title: "Air freight -> Express carriers", type: "substitution channel", materiality: "Medium", lag: "1 to 10d", confidence: "63%" }
+        ],
+        evidence: [
+          ["Insurance change", "War-risk premium indications rising", "Live"],
+          ["AIS behavior", "Early reroutes detected in sample", "Early"],
+          ["Market move", "Brent reacts faster than consumer retail", "Verified"]
+        ],
+        nodes: [
+          { id: "incident", label: "Incident", type: "event", x: 0.10, y: 0.45 },
+          { id: "insurance", label: "Insurance", type: "mechanism", x: 0.30, y: 0.28 },
+          { id: "reroute", label: "Rerouting", type: "mechanism", x: 0.48, y: 0.45 },
+          { id: "freight", label: "Freight rates", type: "mechanism", x: 0.65, y: 0.30 },
+          { id: "oil", label: "Oil premium", type: "mechanism", x: 0.65, y: 0.62 },
+          { id: "maersk", label: "MAERSK", type: "asset", x: 0.86, y: 0.36 },
+          { id: "retail", label: "Retail basket", type: "asset", x: 0.86, y: 0.62 }
+        ],
+        links: [["incident","insurance"],["insurance","reroute"],["reroute","freight"],["incident","oil"],["freight","maersk"],["freight","retail"],["oil","retail"]]
+      },
+      {
+        id: "copper-port",
+        title: "Chile copper port strike enters second day",
+        type: "Commodity risk",
+        location: "Antofagasta, Chile",
+        severity: 69,
+        confidence: 75,
+        lead: "54m",
+        exposure: "$8.7M",
+        agreement: "9/13",
+        horizon: "6h / 4d / 4w",
+        priced: "Copper futures moved, industrial equities muted",
+        summary: "A labor disruption at a copper export node can tighten short-term shipment availability if port throughput does not normalize quickly.",
+        direction: "Positive for copper-linked miners and futures; negative for copper-intensive manufacturers with weak pricing power.",
+        assets: [
+          ["HG", "$2.4M", "Port disruption -> supply concern", "High"],
+          ["FCX", "$1.8M", "Copper beta -> miner upside", "Medium"],
+          ["SCCO", "$1.1M", "Regional copper exposure", "Medium"],
+          ["ETN", "$1.6M", "Input cost pressure", "Low"],
+          ["CHILE CLP", "$1.8M", "Export risk -> FX sensitivity", "Medium"]
+        ],
+        chain: [
+          "Port labor strike slows copper handling",
+          "Shipment delays pressure near-term availability",
+          "Warehouse and import data become focal",
+          "Copper futures and miners reprice",
+          "Industrial margin-risk narrative follows if duration extends"
+        ],
+        watch: [
+          "Port throughput and union statements",
+          "LME copper warehouse inventory",
+          "China copper import bids",
+          "Copper miner relative strength",
+          "Disconfirm if normal loading resumes within 24 hours"
+        ],
+        relationships: [
+          { title: "Antofagasta port -> Copper exports", type: "logistics dependency", materiality: "High", lag: "0 to 10d", confidence: "78%" },
+          { title: "Copper futures -> Mining equities", type: "asset beta", materiality: "Medium", lag: "0 to 2d", confidence: "71%" },
+          { title: "Copper input -> Electrical equipment margins", type: "input cost", materiality: "Medium", lag: "30 to 90d", confidence: "66%" }
+        ],
+        evidence: [
+          ["Local report", "Labor action confirmed by local press", "Verified"],
+          ["Commodity response", "Copper front-month showing early strength", "Live"],
+          ["Equity lag", "Industrial basket not yet repriced", "Early"]
+        ],
+        nodes: [
+          { id: "strike", label: "Strike", type: "event", x: 0.10, y: 0.45 },
+          { id: "port", label: "Port flow", type: "mechanism", x: 0.30, y: 0.35 },
+          { id: "shipment", label: "Shipments", type: "mechanism", x: 0.48, y: 0.45 },
+          { id: "inventory", label: "Inventory", type: "mechanism", x: 0.64, y: 0.28 },
+          { id: "futures", label: "Copper", type: "asset", x: 0.82, y: 0.35 },
+          { id: "miners", label: "Miners", type: "asset", x: 0.82, y: 0.60 }
+        ],
+        links: [["strike","port"],["port","shipment"],["shipment","inventory"],["inventory","futures"],["futures","miners"],["shipment","miners"]]
+      },
+      {
+        id: "export-control",
+        title: "Draft export-control language targets advanced lithography servicing",
+        type: "Policy risk",
+        location: "EU / Netherlands",
+        severity: 81,
+        confidence: 64,
+        lead: "18m",
+        exposure: "$14.9M",
+        agreement: "8/13",
+        horizon: "1d / 2w / 2q",
+        priced: "Policy chatter visible, downstream impact under-modeled",
+        summary: "Draft policy language could restrict servicing and support for advanced lithography equipment in specific jurisdictions, creating second-order fab productivity risk.",
+        direction: "Negative for exposed equipment customers and China-linked capacity; mixed for suppliers if restriction tightens replacement demand.",
+        assets: [
+          ["ASML", "$3.8M", "Service restriction narrative", "High"],
+          ["KWEB", "$2.0M", "China tech exposure", "Medium"],
+          ["SMH", "$4.1M", "Sector policy beta", "Medium"],
+          ["TSM", "$2.7M", "Policy spillover sensitivity", "Low"],
+          ["NVDA", "$2.3M", "AI supply policy narrative", "Medium"]
+        ],
+        chain: [
+          "Draft export-control language appears",
+          "Servicing restrictions create tool uptime uncertainty",
+          "China-linked fab productivity risk rises",
+          "Semiconductor equipment and AI hardware narrative shifts",
+          "Sector multiples adjust through policy-risk premium"
+        ],
+        watch: [
+          "Official ministry language",
+          "ASML and supplier commentary",
+          "China response and retaliation risk",
+          "Semicap equipment basket underperformance",
+          "Disconfirm if draft excludes servicing support"
+        ],
+        relationships: [
+          { title: "Lithography service -> Fab utilization", type: "tool uptime dependency", materiality: "Critical", lag: "14 to 180d", confidence: "69%" },
+          { title: "Export controls -> China tech basket", type: "policy transmission", materiality: "High", lag: "0 to 10d", confidence: "65%" },
+          { title: "Policy narrative -> Semicap multiples", type: "valuation channel", materiality: "Medium", lag: "0 to 5d", confidence: "61%" }
+        ],
+        evidence: [
+          ["Policy draft", "Language detected in policy-monitor stream", "Unconfirmed"],
+          ["Narrative acceleration", "Mentions rising in specialist channels", "Early"],
+          ["Market behavior", "Semicap basket lagging semis", "Live"]
+        ],
+        nodes: [
+          { id: "draft", label: "Draft policy", type: "event", x: 0.10, y: 0.45 },
+          { id: "service", label: "Tool service", type: "mechanism", x: 0.30, y: 0.30 },
+          { id: "uptime", label: "Fab uptime", type: "mechanism", x: 0.48, y: 0.45 },
+          { id: "china", label: "China fabs", type: "mechanism", x: 0.64, y: 0.30 },
+          { id: "asml", label: "ASML", type: "asset", x: 0.84, y: 0.36 },
+          { id: "semis", label: "Semis", type: "asset", x: 0.84, y: 0.62 }
+        ],
+        links: [["draft","service"],["service","uptime"],["uptime","china"],["service","asml"],["china","semis"],["asml","semis"]]
+      }
+    ];
+
+    const agents = [
+      ["Signal Agent", "Scanning global event streams", "RUN"],
+      ["Verification Agent", "Checking source conflicts", "RUN"],
+      ["Entity Agent", "Resolving companies and facilities", "RUN"],
+      ["Relationship Agent", "Updating dependency metadata", "RUN"],
+      ["Materiality Agent", "Estimating financial exposure", "RUN"],
+      ["Causal Agent", "Ranking ripple paths", "RUN"],
+      ["Market Agent", "Checking price and flow reaction", "RUN"],
+      ["Contrarian Agent", "Testing weak assumptions", "WAIT"]
+    ];
+
+    const scenarios = {
+      taiwan: {
+        input: "What happens if Taiwan fab output is disrupted for 7 days?",
+        title: "Taiwan fab disruption",
+        body: "Primary risk travels through fab uptime, advanced packaging, GPU supply, and AI capex narratives. If severity stays above 60 and duration exceeds 5 days, the system flags semis and AI infrastructure as high-priority exposures.",
+        assets: "NVDA, TSM, AMD, SMH, hyperscaler capex baskets"
+      },
+      copper: {
+        input: "What happens if Chile copper exports are delayed for 10 days?",
+        title: "Copper export delay",
+        body: "The first reaction is likely in copper futures and Chile-linked miners. The second-order effect is margin pressure for electrical equipment, data center buildouts, and industrial manufacturers if inventories tighten.",
+        assets: "HG futures, FCX, SCCO, ETN, industrial baskets"
+      },
+      oil: {
+        input: "What happens if Brent crude jumps 15 percent in a risk-off tape?",
+        title: "Oil shock",
+        body: "The system separates supply premium from demand fear. Energy equities may benefit at first, while airlines, chemicals, transport, and consumer discretionary face margin and demand pressure.",
+        assets: "XLE, airlines, chemicals, transport, inflation baskets"
+      },
+      export: {
+        input: "What happens if advanced lithography servicing is restricted?",
+        title: "Export-control shock",
+        body: "The effect is slower than a physical disruption but can be more durable. Watch servicing language, China retaliation, semicap multiple compression, and fab utilization assumptions.",
+        assets: "ASML, semicap suppliers, China tech, SMH, AI hardware"
+      }
+    };
+
+    let activeEvent = events[0];
+    let activeScenario = "taiwan";
+    const eventList = document.getElementById("eventList");
+    const canvas = document.getElementById("impactCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function pillClass(value) {
+      if (value >= 80) return "red";
+      if (value >= 68) return "amber";
+      return "green";
+    }
+
+    function renderEvents() {
+      eventList.innerHTML = "";
+      events.forEach((event) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "event-item" + (event.id === activeEvent.id ? " active" : "");
+        button.innerHTML = `
+          <div class="event-top">
+            <span class="pill ${pillClass(event.severity)}">${event.type}</span>
+            <span class="pill blue">${event.confidence}% conf</span>
+          </div>
+          <div class="event-title">${event.title}</div>
+          <div class="event-meta">${event.location} | Horizon ${event.horizon}</div>
+          <div class="event-bars">
+            <div class="bar-row"><span>Severity</span><span class="bar"><span style="width:${event.severity}%"></span></span><strong>${event.severity}</strong></div>
+            <div class="bar-row"><span>Confidence</span><span class="bar"><span style="width:${event.confidence}%"></span></span><strong>${event.confidence}</strong></div>
+          </div>
+        `;
+        button.addEventListener("click", () => {
+          activeEvent = event;
+          renderAll();
+        });
+        eventList.appendChild(button);
+      });
+    }
+
+    function renderMetrics() {
+      document.getElementById("metricRipple").textContent = activeEvent.severity;
+      document.getElementById("metricLead").textContent = activeEvent.lead;
+      document.getElementById("metricExposure").textContent = activeEvent.exposure;
+      document.getElementById("metricAgreement").textContent = activeEvent.agreement;
+      document.getElementById("metricRippleText").textContent = activeEvent.summary.slice(0, 78) + ".";
+      document.getElementById("metricExposureText").textContent = "Estimated demo portfolio exposure tied to this event.";
+    }
+
+    function renderImpact() {
+      document.getElementById("impactTitle").textContent = activeEvent.title;
+      document.getElementById("impactSub").textContent = activeEvent.location + " | " + activeEvent.horizon;
+
+      const chain = document.getElementById("primaryChain");
+      chain.innerHTML = activeEvent.chain.map((step, index) => `
+        <div class="chain-step">
+          <span class="step-num">${index + 1}</span>
+          <span>${step}</span>
+        </div>
+      `).join("");
+
+      const watch = document.getElementById("watchList");
+      watch.innerHTML = activeEvent.watch.map((item) => `<li>${item}</li>`).join("");
+    }
+
+    function renderSummary() {
+      document.getElementById("briefConfidence").textContent = "Confidence " + activeEvent.confidence + "%";
+      document.getElementById("signalSummary").innerHTML = `
+        <div class="summary-row"><span>Event type</span><strong>${activeEvent.type}</strong></div>
+        <div class="summary-row"><span>Location</span><strong>${activeEvent.location}</strong></div>
+        <div class="summary-row"><span>Direction</span><strong>${activeEvent.direction}</strong></div>
+        <div class="summary-row"><span>Priced-in view</span><strong>${activeEvent.priced}</strong></div>
+        <div class="summary-row"><span>System read</span><strong>${activeEvent.summary}</strong></div>
+      `;
+    }
+
+    function renderAgents() {
+      const grid = document.getElementById("agentGrid");
+      grid.innerHTML = agents.map((agent, index) => {
+        const state = index % 3 === 0 && activeEvent.confidence < 70 ? "CHECK" : agent[2];
+        return `
+          <div class="agent">
+            <div>
+              <strong>${agent[0]}</strong>
+              <span>${agent[1]}</span>
+            </div>
+            <div class="agent-state">${state}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRelationships() {
+      document.getElementById("relationshipList").innerHTML = activeEvent.relationships.map((rel) => `
+        <div class="relationship">
+          <div class="relationship-title">
+            <span>${rel.title}</span>
+            <span class="pill violet">${rel.type}</span>
+          </div>
+          <div class="relationship-meta">
+            <div class="rel-stat"><span>Materiality</span><strong>${rel.materiality}</strong></div>
+            <div class="rel-stat"><span>Expected lag</span><strong>${rel.lag}</strong></div>
+            <div class="rel-stat"><span>Confidence</span><strong>${rel.confidence}</strong></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderPortfolio() {
+      document.getElementById("portfolioRows").innerHTML = activeEvent.assets.map((asset) => `
+        <tr>
+          <td><strong>${asset[0]}</strong></td>
+          <td>${asset[1]}</td>
+          <td>${asset[2]}</td>
+          <td><span class="pill ${asset[3] === "High" ? "red" : asset[3] === "Medium" ? "amber" : "green"}">${asset[3]}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAudit() {
+      document.getElementById("auditRows").innerHTML = activeEvent.evidence.map((row) => `
+        <tr>
+          <td>${row[0]}</td>
+          <td>${row[1]}</td>
+          <td><span class="pill ${row[2] === "Verified" ? "green" : row[2] === "Live" ? "blue" : "amber"}">${row[2]}</span></td>
+        </tr>
+      `).join("");
+      document.getElementById("auditStamp").textContent = "Model run CM-0428-" + activeEvent.id.toUpperCase().slice(0, 4);
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.max(320, Math.floor(rect.width * scale));
+      canvas.height = Math.max(300, Math.floor(rect.height * scale));
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      drawGraph();
+    }
+
+    function nodeColor(type) {
+      if (type === "event") return "#b0443e";
+      if (type === "asset") return "#227a4f";
+      return "#a86416";
+    }
+
+    function drawArrow(from, to, width, height) {
+      const x1 = from.x * width;
+      const y1 = from.y * height;
+      const x2 = to.x * width;
+      const y2 = to.y * height;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const endX = x2 - Math.cos(angle) * 35;
+      const endY = y2 - Math.sin(angle) * 35;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2 - 18;
+      ctx.quadraticCurveTo(midX, midY, endX, endY);
+      ctx.strokeStyle = "rgba(44, 78, 94, 0.32)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(endX, endY);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-8, -5);
+      ctx.lineTo(-8, 5);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(44, 78, 94, 0.45)";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawNode(node, width, height) {
+      const x = node.x * width;
+      const y = node.y * height;
+      const color = nodeColor(node.type);
+      const r = node.type === "event" ? 33 : 30;
+
+      ctx.beginPath();
+      ctx.arc(x, y, r + 7, 0, Math.PI * 2);
+      ctx.fillStyle = color + "22";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = "700 11px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const label = node.label.length > 12 ? node.label.slice(0, 11) : node.label;
+      ctx.fillText(label, x, y);
+    }
+
+    function drawGraph() {
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      ctx.clearRect(0, 0, width, height);
+
+      const nodeMap = new Map(activeEvent.nodes.map((node) => [node.id, node]));
+      activeEvent.links.forEach((link) => {
+        const from = nodeMap.get(link[0]);
+        const to = nodeMap.get(link[1]);
+        if (from && to) drawArrow(from, to, width, height);
+      });
+      activeEvent.nodes.forEach((node) => drawNode(node, width, height));
+    }
+
+    function calculateScenario() {
+      const severity = Number(document.getElementById("severitySlider").value);
+      const duration = Number(document.getElementById("durationSlider").value);
+      const stress = Number(document.getElementById("stressSlider").value);
+      const preset = scenarios[activeScenario];
+      const impact = Math.min(97, Math.round((severity * 0.44) + (duration * 0.75) + (stress * 0.34)));
+      const confidence = Math.max(42, Math.min(91, Math.round(64 + (severity - 50) * 0.1 + (duration > 5 ? 6 : 0) - (stress > 80 ? 4 : 0))));
+      const horizon = duration <= 3 ? "hours to days" : duration <= 14 ? "days to weeks" : "weeks to quarters";
+
+      document.getElementById("scenarioOutput").innerHTML = `
+        <strong>${preset.title}: ${impact} ripple score, ${confidence}% confidence</strong>
+        <p>${preset.body}</p>
+        <p><strong>Likely horizon:</strong> ${horizon}. <strong>Primary assets:</strong> ${preset.assets}.</p>
+        <p><strong>Disconfirmation:</strong> confidence should decay if official status normalizes, affected prices fail to confirm, or substitute capacity absorbs the shock.</p>
+      `;
+    }
+
+    function bindScenarioControls() {
+      const sliders = [
+        ["severitySlider", "severityValue"],
+        ["durationSlider", "durationValue"],
+        ["stressSlider", "stressValue"]
+      ];
+      sliders.forEach(([sliderId, valueId]) => {
+        const slider = document.getElementById(sliderId);
+        const value = document.getElementById(valueId);
+        slider.addEventListener("input", () => {
+          value.textContent = slider.value;
+          calculateScenario();
+        });
+      });
+
+      document.getElementById("simulateButton").addEventListener("click", calculateScenario);
+
+      document.querySelectorAll(".preset").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".preset").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          activeScenario = button.dataset.scenario;
+          document.getElementById("scenarioInput").value = scenarios[activeScenario].input;
+          calculateScenario();
+        });
+      });
+    }
+
+    function bindActions() {
+      document.getElementById("refreshButton").addEventListener("click", () => {
+        const index = events.findIndex((event) => event.id === activeEvent.id);
+        activeEvent = events[(index + 1) % events.length];
+        renderAll();
+      });
+
+      document.getElementById("runAgentsButton").addEventListener("click", () => {
+        document.getElementById("metricAgreement").textContent = activeEvent.confidence >= 75 ? "13/13" : "12/13";
+        document.getElementById("briefConfidence").textContent = "Confidence " + Math.min(92, activeEvent.confidence + 4) + "%";
+      });
+
+      document.getElementById("exportButton").addEventListener("click", () => {
+        const memo = [
+          "Causal Market OS Demo Memo",
+          "Event: " + activeEvent.title,
+          "Location: " + activeEvent.location,
+          "Confidence: " + activeEvent.confidence + "%",
+          "Primary chain: " + activeEvent.chain.join(" -> "),
+          "Watch: " + activeEvent.watch.join("; ")
+        ].join("\\n");
+        navigator.clipboard && navigator.clipboard.writeText(memo);
+        document.getElementById("exportButton").textContent = "Memo copied";
+        setTimeout(() => document.getElementById("exportButton").textContent = "Export memo", 1200);
+      });
+    }
+
+    function renderAll() {
+      renderEvents();
+      renderMetrics();
+      renderImpact();
+      renderSummary();
+      renderAgents();
+      renderRelationships();
+      renderPortfolio();
+      renderAudit();
+      resizeCanvas();
+      calculateScenario();
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    bindScenarioControls();
+    bindActions();
+    renderAll();
+  </script>
+</body>
+</html>
